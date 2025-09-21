@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block body %}
+  <title>Giriş Yap</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #0d602e, #daf1df);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .login-container {
+      background-color: #fff;
+      padding: 30px 40px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .login-container h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #333;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 15px;
+      color: #444;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+
+    button {
+      margin-top: 25px;
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      background-color: #4a90e2;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #357bd8;
+    }
+
+    .login-container {
+      margin: auto;
+      margin-top: 30%;
+      position: relative;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .alert {
+      margin-top: 15px;
+      padding: 10px;
+      color: #fff;
+      background-color: #f44336;
+      border-radius: 6px;
+      text-align: center;
+      display: none;
+    }
+
+    .success {
+      background-color: #4CAF50;
+    }
+  </style>
+
+  <div class="login-container" style="justify-content: center; align-items: center;">
+    <h2>Giriş Yap</h2>
+    <form id="loginForm">
+      <label for="email">Email:</label>
+      <input type="text" id="email" name="email" required />
+
+      <label for="password">Şifre:</label>
+      <input type="password" id="password" name="password" required />
+
+      <button type="submit">Giriş Yap</button>
+      <div id="alertBox" class="alert"></div>
+    </form>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script>
+  // CSRF token alma fonksiyonu
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let cookie of cookies) {
+        cookie = cookie.trim();
+        if (cookie.startsWith(name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+
+  document.getElementById("loginForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    const alertBox = document.getElementById("alertBox");
+
+    try {
+      const res = await axios.post("/api/login/", { email, password });
+
+      const data = res.data;
+      console.log(data);
+
+      localStorage.setItem("access_token", data.access);
+      localStorage.setItem("refresh_token", data.refresh);
+
+      alertBox.textContent = "Giriş başarılı! Yönlendiriliyorsunuz...";
+      alertBox.className = "alert success";
+      alertBox.style.display = "block";
+
+      // Backend'de session açtırmak için token ile çağrı
+      await axios.post(
+        "/api/session-login/",
+        {},
+        {
+          headers: {
+            "Authorization": `Bearer ${data.access}`,
+            "X-CSRFToken": getCookie("csrftoken"),
+          },
+        }
+      );
+
+      setTimeout(() => {
+        window.location.href = "/profile/";
+      }, 1000);
+
+    } catch (err) {
+      let msg = err.response?.data?.detail || JSON.stringify(err.response?.data) || err.message;
+      alertBox.textContent = msg;
+      alertBox.className = "alert";
+      alertBox.style.display = "block";
+    }
+  });
+</script>
+
+{% endblock %}

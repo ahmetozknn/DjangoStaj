@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block title %}Todo Güncelle{% endblock %}
+
+{% block body %}
+<style>
+  
+  body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #0d602e, #daf1df);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+  .form-container {
+    max-width: 600px;
+    margin: 50px auto;
+    padding: 30px;
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  }
+  .form-title {
+    text-align: center;
+    margin-bottom: 25px;
+  }
+  button {
+    width: 100%;
+  }
+</style>
+
+<div class="container">
+  <div class="form-container">
+    <h2 class="form-title">🛠️ Todo Güncelle</h2>
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label for="id_title" class="form-label">Başlık</label>
+        {{ form.title|add_class:"form-control" }}
+      </div>
+      <div class="mb-3">
+        <label for="id_content" class="form-label">İçerik</label>
+        {{ form.content|add_class:"form-control" }}
+      </div>
+      <div class="mb-3">
+        <label for="id_image" class="form-label">Görsel</label>
+        {{ form.image|add_class:"form-control" }}
+      </div>
+      <div class="mb-3">
+        <label for="id_completion_date" class="form-label">Tamamlanma Tarihi</label>
+        {{ form.completion_date|add_class:"form-control" }}
+      </div>
+      <button type="submit" class="btn btn-success">💾 Kaydet</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

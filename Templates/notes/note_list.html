@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Notlarım{% endblock %}
+
+{% block body %}
+<style>
+  body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #0d602e, #daf1df);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}</style>
+<div class="row justify-content-center" style="margin-top: 75px;">
+  {% for note in notes %}
+    <div class="col-12 col-sm-10 col-md-8 col-lg-6 mb-4">
+      <div class="card h-100">
+        <div class="card-body">
+          {% if note.image %}
+            <img src="{{ note.image.url }}" alt="" class="img-responsive" style="max-width: 250px; max-height: 150px;">
+          {% endif %}
+          <h5 class="card-title">
+            {{ note.title }}
+            <small class="text-muted">{{ note.created_date|timesince }} önce</small>
+          </h5>
+          <h4>Yazar: {{ note.user.get_full_name }}</h4>
+          <p class="card-text">{{ note.content }}</p>
+          <small style="color: brown; font-size: 18px;">{{ note.completion_date }} Tarihinde Note Sona Erecektir.</small>
+          <br>
+          {% if request.user.is_authenticated %}
+            <a href="{% url 'note_detail' note.id %}" class="btn btn-primary">Detay</a>
+            <a href="{% url 'update' note.id %}" class="btn btn-success">Güncelle</a>
+            <a href="{% url 'note_delete' note.id %}" class="btn btn-danger">Sil</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

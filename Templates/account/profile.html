@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block body %}
+   <style>
+.login-h3 {
+    text-align: center;
+    font-size: 1.8rem;
+    margin-bottom: 1.5rem;
+    color: #333;
+    font-weight: bold;
+}
+body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #0d602e, #daf1df);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: 1rem;
+    box-sizing: border-box;
+}
+
+
+#login-eposta, #login-password,#signup-name,#login-tel,#login-adress,#login-sicil,#login-grup{
+    width: 95%;
+    text-align: left;
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+    color: #555;
+}
+
+
+.login-email, .login-password,.signup-name,.login-tel,.login-adress,.login-sicil,.login-grup{
+    width: 95%;
+    height: 2.5rem;
+    border: 1px solid #ccc;
+    border-radius: 0.5rem;
+    padding: 0.5rem;
+    margin-bottom: 1rem;
+    box-sizing: border-box;
+    background: #fafafa;
+    font-size: 1rem;
+    color: #333;
+
+}
+
+.login-email:focus, .login-password:focus ,.login-tel:focus,.login-adress,.login-sicil:focus,.login-grup:focus{
+    outline: none;
+    border-color: #007bff; 
+    background-color: #f0f0f0;
+}
+
+.login-password {
+    type: password;
+}
+.login-button{
+ display: flex;
+ gap: 25px;
+ justify-content: center;
+ margin-top: 20%;
+}
+#login-button{
+    padding: 20px;
+    border: none;
+    background: #007eff;
+    cursor: pointer;
+    border-radius: 50px;
+    width: 20%;
+    color: white;
+    transition: 0.5s all ease;
+}
+#login-button:hover{
+    background: #295dbc;
+    transform: translateY(-15%)
+}#signup-a{
+    text-decoration: none;
+    color: black;
+    transition: 0.4s all ease;
+}
+#signup-a:hover{
+    color: white;
+}
+.signup-button{
+    padding: 20px;
+    border: none;
+    background: #afafb6;
+    cursor: pointer;
+    border-radius: 50px;
+    width: 20%;
+    color: black;
+    transition: 0.5s all ease;
+}
+.signup-button:hover{
+    color: white;
+    background: #4CAF50;
+    transform: translateY(-15%)
+}
+.name-container {
+    display: flex;
+    justify-content: space-between;
+    width: 95%;
+    margin-bottom: 1rem;
+}
+
+
+.signup-name {
+    width: 100%;
+    height: 2.5rem;
+    border: 1px solid #ccc;
+    border-radius: 0.5rem;
+    padding: 0.4rem;
+    margin-bottom: 0.3rem;
+    box-sizing: border-box;
+    background: #fafafa;
+    font-size: 1rem;
+    color: #333;
+}
+.signup-name:focus{
+     outline: none;
+    border-color: #007bff; 
+    background-color: #f0f0f0;
+}
+
+.name-container > div {
+    flex: 1;
+    margin-right: 1rem; 
+}
+
+.name-container > div:last-child {
+    margin-right: 0;
+}
+.first-signup-button{
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+}
+.user-main-container{
+    
+    margin-top: 30px;
+    margin-left: 70px;
+    width: 85%;
+    background: white;
+    border-radius: 6px;
+    padding: 70px 60px 70px 40px;
+    box-shadow: 0 5px 10px rgba((0), 0, 0, 0.2);
+}
+    .log-out{
+    display: flex;
+    gap: 25px;
+    justify-content: center;
+ 
+}    
+    #log-out{
+    padding: 20px;
+    border: none;
+    background: crimson;
+    cursor: pointer;
+    border-radius: 50px;
+    width: 20%;
+    color: white;
+    transition: 0.5s all ease;
+}
+#log-out:hover{
+    background: #b31818;
+    transform: translateY(-15%)
+}
+#update-button
+{
+    padding: 20px;
+    border: none;
+    background: #4CAF50;
+    cursor: pointer;
+    border-radius: 50px;
+    width: 20%;
+    color: white;
+    transition: 0.5s all ease;
+
+
+}
+#update-button:hover{
+    background: #45a049;
+    transform: translateY(-15%);
+}
+    </style>
+    <div class="user-main-container">
+            <h3 class="login-h3">Kişisel Bilgilerim</h3>
+            <form action="">
+                <ul>
+
+
+                        
+                        <h3 id="login-eposta">E-Posta:</h3>
+                        <input type="email"value="{{ user.email }}" class="login-email" id="profile-email">
+                        <h3 id="login-password">Şifre:</h3>
+                        <input type="password" class="login-password" id="profile-password" >
+                        
+                </ul>
+            </form>
+            <div class="log-out">
+                        <button id="log-out"> Çıkış Yap</button>
+                        <button id="update-button"> Bilgilerimi Güncelle</button>
+                        
+            </div>     
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  document.getElementById("update-button").addEventListener("click", async function () {
+    const email = document.getElementById("profile-email").value;
+    const password = document.getElementById("profile-password").value;
+
+    try {
+      await axios.put(
+        "/api/update-profile/",
+        { email, password },
+        {
+          headers: {
+            "Authorization": "Bearer " + localStorage.getItem("access_token"),
+          },
+        }
+      );
+      alert("Bilgiler güncellendi!");
+    } catch (error) {
+      alert("Hata oluştu!");
+      console.error(error);
+    }
+  });
+
+  document.getElementById("log-out").addEventListener("click", async function () {
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("refresh_token");
+
+    try {
+      await axios.get("/logout/", { withCredentials: true });
+    } finally {
+      window.location.href = "/login/";
+    }
+  });
+});
+</script>
+
+ {% endblock %}

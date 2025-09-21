@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Todo Detay{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+{% endblock %}
+
+{% block body %}
+<style>
+  body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #0d602e, #daf1df);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}</style>
+<div class="container" style="margin-top: 90px;">
+  <div class="detail-container">
+    <h2 class="detail-title">📝 Todo Detayları</h2>
+
+    <h4><strong>Başlık:</strong> {{ note.title }}</h4>
+    <p><strong>İçerik:</strong> {{ note.content }}</p>
+
+    {% if note.image %}
+      <img src="{{ note.image.url }}" alt="Not Görseli" class="detail-img">
+    {% endif %}
+
+    <p><strong>Oluşturulma:</strong> {{ note.created_date }}</p>
+    <p><strong>Tamamlanma Tarihi:</strong> {{ note.completion_date }}</p>
+    <p><strong>Yazar:</strong> {{ note.user.get_full_name }}</p>
+
+    <div class="back-btn">
+      <a href="{% url 'note_index' %}" class="btn btn-secondary">🔙 Geri Dön</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
